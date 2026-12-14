@@ -7,7 +7,7 @@ class Tablero:
         self.id_jugador = id_jugador
         self.tamano = tamano
         self.matriz = np.zeros((tamano, tamano), dtype=object)
-
+        self.barcos = []
     def mostrar(self, ocultar_barcos=False):
         """Muestra el tablero actual por pantalla."""
         cabecera = "   " + " ".join(str(i) for i in range(self.tamano))
@@ -31,8 +31,7 @@ class Tablero:
         print("  +" + "--" * self.tamano + "+")
 
     def colocar_barcos_aleatorio(self):
-        """Coloca aleatoriamente la flota (20 casillas en total) sin solaparse."""
-        # 1 barco de 4, 2 de 3, 3 de 2 y 4 de 1 = 20 casillas de barco
+        self.barcos = []
         esloras = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]
 
         for eslora in esloras:
@@ -45,15 +44,21 @@ class Tablero:
                     fila = random.randint(0, self.tamano - 1)
                     columna = random.randint(0, self.tamano - eslora)
                     if all(self.matriz[fila][columna + j] == 0 for j in range(eslora)):
+                        coords = []
                         for j in range(eslora):
                             self.matriz[fila][columna + j] = "B"
+                            coords.append((fila, columna + j))
+                        self.barcos.append(coords)
                         colocado = True
                 else:  # "V"
                     fila = random.randint(0, self.tamano - eslora)
                     columna = random.randint(0, self.tamano - 1)
                     if all(self.matriz[fila + j][columna] == 0 for j in range(eslora)):
+                        coords = []
                         for j in range(eslora):
                             self.matriz[fila + j][columna] = "B"
+                            coords.append((fila + j, columna))
+                        self.barcos.append(coords)
                         colocado = True
 
         print("La flota se ha colocado correctamente.")
