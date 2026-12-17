@@ -5,97 +5,123 @@ from funciones import (
     mostrar_instrucciones,
     pedir_coordenadas,
     disparo_aleatorio_maquina,
+    realizar_disparo,
     quedan_barcos,
-    )
+    barcos_restantes,
+)
+
 try:
     import pyttsx3
 except ImportError:
-    pyttsx3= None
-    
-    
-def decir_frase(texto, indice_voz=0, velocidad=175):
-  """Lee un texto en voz alta con la voz elegida y un ritmo más natural."""
-  if pyttsx3 is None:
-    return
-  try:
-    motor = pyttsx3.init()
-    voces = motor.getProperty("voices")
-    if voces and 0 <= indice_voz < len(voces):
-      motor.setProperty("voice", voces[indice_voz].id)
-    motor.setProperty("rate", velocidad)
-    motor.say(texto)
-    motor.runAndWait()
-    motor.stop()
-  except Exception:
-    pass
+    pyttsx3 = None
 
-def iniciar_partida():
-    """Prepara los tableros, coloca la flota y ejecuta el bucle de turnos."""
+
+def decir_frase(texto, indice_voz=0, velocidad=175):
+    """Lee un texto en voz alta con la voz elegida y un ritmo más natural."""
+    if pyttsx3 is None:
+        return
+    try:
+        motor = pyttsx3.init()
+        voces = motor.getProperty("voices")
+        if voces and 0 <= indice_voz < len(voces):
+            motor.setProperty("voice", voces[indice_voz].id)
+        motor.setProperty("rate", velocidad)
+        motor.say(texto)
+        motor.runAndWait()
+        motor.stop()
+    except Exception:
+        pass
+
+
+def jugar_una_partida():
     print("¡Bienvenidos a Hundir la Flota!")
-    decir_frase("¡Hola que tal! Que alegrìa tenerte por aquì,¡Bienvenidos a Hundir la Flota!")
+    decir_frase("¡Hola qué tal! Qué alegría tenerte por aquí, ¡Bienvenidos a Hundir la Flota!")
     mostrar_instrucciones()
 
     # 1. Preparación inicial
     nombre_jugador = input("Introduce tu nombre: ").strip() or "Jugador"
-    decir_frase(f"¡vamos allà! {nombre_jugador}! estas listo para comenzar? ¡a jugar!")
-    tablero_jugador= Tablero(nombre_jugador)
-    tablero_maquina= Tablero("Maquina")
-    tablero_jugador.colocar_barcos_aleatorio ()
-    tablero_maquina.colocar_barcos_aleatorio()
-    tablero_jugador.mostrar()
+    decir_frase(f"¡Vamos allá {nombre_jugador}! ¿Estás listo para comenzar? ¡A jugar!")
 
+    tablero_jugador = Tablero(nombre_jugador)
+    tablero_maquina = Tablero("Máquina")
+
+    tablero_jugador.colocar_barcos_aleatorio()
+    tablero_maquina.colocar_barcos_aleatorio()
+
+    print("\nTu tablero:")
+    tablero_jugador.mostrar()
 
     # 2. Bucle principal de la partida
     while True:
         # Turno del jugador
-        print(f"\nTurno de {nombre_jugador}:")
-        fila, columna = pedir_coordenadas()
+        while True:
+            print(f"\nTablero de {nombre_jugador}:")
+            tablero_jugador.mostrar()
 
-        if tablero_maquina.matriz[fila][columna] == "B":
-            tablero_maquina.matriz[fila][columna] = "X"
-            print("¡TOCADO!")
-            decir_frase("¡Boom!! directo al blanco! Barco TOCADO!")
-        else:
-            if tablero_maquina.matriz[fila][columna] == 0:
-                tablero_maquina.matriz[fila][columna] = "-"
-            print("¡AGUA!")
-            decir_frase("¡Nada de nada! solo agua por esta zona")
+            print("\nTablero rival:")
+            tablero_maquina.mostrar(ocultar_barcos=True)
 
-        if not quedan_barcos(tablero_maquina):
-            print(f"\n¡Enhorabuena {nombre_jugador}, Has ganado!🏆")
-            decir_frase(f"WOW!,{nombre_jugador},GANASTE!")
-            break
+            restantes = barcos_restantes(tablero_maquina)
+            if restantes is not None:
+                print(f"Barcos rivales restantes: {restantes}")
 
-        # Turno de la máquina 
-        print("\nTurno de la Máquina:")
-        fila_m, col_m = disparo_aleatorio_maquina(tablero_jugador)
-        print(f"La Máquina dispara a ({fila_m}, {col_m}):")
+            print(f"\nTurno de {nombre_jugador}:")
+            fila, columna = pedir_coordenadas()
+            resultado = realizar_disparo(tablero_maquina, fila, columna, es_maquina=False)
 
-        if tablero_jugador.matriz[fila_m][col_m] == "B":
-            tablero_jugador.matriz[fila_m][col_m] = "X"
-            print("¡La Máquina te ha tocado un barco!")
-            decir_frase("LA MAQUINA TE HA TOCADO UN BARCO! mala suerte....")
-        else:
-            tablero_jugador.matriz[fila_m][col_m] = "-"
-            print("¡La Máquina ha fallado (AGUA)!")
-            decir_frase("¡LA MAQUINA HA FALLADO (AGUA)!")
+            if resultado == "ya_disparado":
+                decir_frase("Ya disparaste a esa casilla, elige otra coordenada.")
+                continue
 
-        tablero_jugador.mostrar()
+            if resultado == "repetir":
+                decir_frase("¡Boom! ¡Directo al blanco! ¡Barco tocado! Repites turno.")
+                if not quedan_barcos(tablero_maquina):
+                    print(f"\n¡Felicidades {nombre_jugador}! Has hundido toda la flota rival. ¡Has ganado!")
+                    decir_frase(f"¡Felicidades {nombre_jugador}, has ganado la partida!")
+                    return
+            else:  # "pasar"
+                decir_frase("¡Nada de nada! Solo agua por esta zona.")
+                break
 
-        if not quedan_barcos(tablero_jugador):
-            print("\nLa Máquina ha hundido todos tus barcos. ¡Has perdido!🙇‍♂️")
-            decir_frase("GAME OVER, HAS PERDIDO! gua gua guaaaa")
-            break
+        # Turno de la máquina
+        while True:
+            print("\nTurno de la Máquina:")
+            fila_m, col_m = disparo_aleatorio_maquina(tablero_jugador)
+            print(f"La Máquina dispara a ({fila_m}, {col_m}):")
+            resultado_m = realizar_disparo(tablero_jugador, fila_m, col_m, es_maquina=True)
+
+            print("\nTu tablero:")
+            tablero_jugador.mostrar()
+
+            if resultado_m == "repetir":
+                decir_frase("¡La máquina te ha tocado un barco! Mala suerte, repite turno.")
+                if not quedan_barcos(tablero_jugador):
+                    print("\nLa Máquina ha hundido todos tus barcos. ¡Has perdido!")
+                    decir_frase("Game over, has perdido. ¡Gua, gua, quaaaa!")
+                    return
+            else:  # "pasar"
+                decir_frase("¡La máquina ha fallado, solo agua!")
+                break
+
+
+def iniciar_partida():
     while True:
-        respuesta = input("\¿Quieres volver a jugar? ('s'/'n'):").strip().lower()
-        if respuesta == "s":
-            print("¡Reiniciando partida...!\nCargando nuevos tableros...\n")
-            break
-        elif respuesta == "n":
-            print("¡Gracias por jugar! Hasta la proxima.")
-            break
-        else:
-            print("Por Favor , introduce 's' para si o 'n' para no.")
-       
+        jugar_una_partida()
+
+        while True:
+            respuesta = input("\n¿Quieres volver a jugar? ('s'/'n'): ").strip().lower()
+            if respuesta == "s":
+                print("\n¡Reiniciando partida...! Cargando nuevos tableros...\n")
+                decir_frase("¡Reiniciando partida! Cargando nuevos tableros.")
+                break
+            elif respuesta == "n":
+                print("¡Gracias por jugar! Hasta la próxima.")
+                decir_frase("¡Gracias por jugar! Hasta la próxima.")
+                return
+            else:
+                print("Por favor, introduce 's' para sí o 'n' para no.")
+                decir_frase("Por favor, introduce 's' para sí o 'n' para no.")
+
+
 if __name__ == "__main__":
     iniciar_partida()
