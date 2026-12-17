@@ -19,7 +19,7 @@ class Tablero:
             for celda in fila:
                 if celda == "X":
                     elementos_fila.append("💥")
-                elif celda in ("A", "~"):
+                elif celda in ("A", "~", "-"):
                     elementos_fila.append("💧")
                 elif celda == "B":
                     elementos_fila.append("🌊" if ocultar_barcos else "🚢")
