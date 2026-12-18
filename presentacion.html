@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hundir la flota · Presentación Team Challenge</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --ink: #1b1b1e;
+      --muted: #5c5a61;
+      --accent: #b83b2a;
+      --accent-soft: #f7e6e3;
+      --dark: #16161a;
+      --border: #e2dcd2;
+      --ok: #1f6f4a;
+      --ok-soft: #e6f4ed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills button {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pills button.active,
+    .nav-pills button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .timer-box strong {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .timer-box button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .timer-box.warn {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .timer-box.warn strong,
+    .timer-box.warn #timerPhase {
+      color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .deck {
+      width: 100%;
+      max-width: 1060px;
+    }
+
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 14px;
+      padding: 44px 48px;
+      box-shadow: 0 12px 30px rgba(27, 27, 30, 0.06);
+      min-height: 540px;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .slide.active { display: flex; }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    p.lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 72ch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3, .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .card p, .card li {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    ul { padding-left: 18px; }
+    li + li { margin-top: 6px; }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .time-bar {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .time-bar th, .time-bar td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .time-bar th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .code-box {
+      background: var(--dark);
+      color: #f4f4f6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .checklist li {
+      background: var(--ok-soft);
+      border: 1px solid #c6e5d5;
+      color: var(--ok);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls { display: flex; gap: 10px; }
+
+    .controls button {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .controls button.secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .controls button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 720px) {
+      .slide { padding: 28px 22px; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Hundir la flota · Team Challenge</span>
+    </div>
+    <div class="header-right">
+      <nav class="nav-pills" id="navPills"></nav>
+      <div class="timer-box" aria-live="polite">
+        <span id="timerPhase">Listo · 10:00</span>
+        <strong id="timerDisplay">10:00</strong>
+        <button type="button" id="timerToggle">Iniciar</button>
+        <button type="button" id="timerReset" title="Reiniciar 10 minutos">↺</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="deck">
+      <!-- 1. Portada -->
+      <section class="slide active" data-title="Portada" data-time="Guion: 10 min">
+        <div>
+          <div class="eyebrow">The Bridge · Team Challenge · Sprint 03 / 05</div>
+          <h1>Hundir la flota</h1>
+          <p class="lead">
+            Juego Hundir la Flota,  desarrollado en equipo
+            por Almudena, Brian Iraizos,  Diego Rodriguez y Ludmila Campos  siguiendo flujo de GitHub con issues, ramas y PRs.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">Reglas</span>
+            <h3>Tablero 10 × 10</h3>
+            <p>Flota aleatoria de 10 barcos (20 casillas): 4×1, 3×2, 2×3 y 1×4.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Stack</span>
+            <h3>Python + NumPy</h3>
+            <p>Arquitectura modular, validación de entradas, control de repetidos y TTS opcional.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Workflow</span>
+            <h3>Git &amp; GitHub</h3>
+            <p>Rama <code>main</code> protegida, Conventional Commits y guía de equipo.</p>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Usa las flechas <strong>← / →</strong> para avanzar</span>
+          <div class="controls">
+            <button class="secondary" id="prevBtn">Anterior</button>
+            <button id="nextBtn">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Guion de 10 min -->
+      <section class="slide" data-title="Agenda 10m" data-time="0:00 – 10:00">
+        <div>
+          <div class="eyebrow">Estructura de la defensa</div>
+          <h2>Cómo repartimos los 10 minutos</h2>
+          <table class="time-bar">
+            <thead>
+              <tr><th>Tiempo</th><th>Bloque</th><th>Qué contamos</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0:00 – 1:30</td><td><strong>El equipo</strong></td><td>Roles y aportación de cada persona (máx. 30 s/persona).</td></tr>
+              <tr><td>1:30 – 4:00</td><td><strong>El repo</strong></td><td>Archivos, issues, PRs mergeados, commits y Kanban.</td></tr>
+              <tr><td>4:00 – 5:30</td><td><strong>Código clave</strong></td><td>Lógica de <code>Tablero</code>, colocación, disparos y hundidos.</td></tr>
+              <tr><td>5:30 – 8:30</td><td><strong>Demo</strong></td><td>Partida en terminal: tableros, acierto, agua, error y cierre.</td></tr>
+              <tr><td>8:30 – 10:00</td><td><strong>Retrospectiva</strong></td><td>Qué salió bien, qué costó más y qué cambiaríamos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-footer">
+          <span>Guía de equipo · Almudena</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. El equipo -->
+      <section class="slide" data-title="Equipo" data-time="0:00 – 1:30">
+        <div>
+          <div class="eyebrow">Bloque 1 · 0:00 – 1:30</div>
+          <h2>El equipo y reparto de responsabilidades</h2>
+          <div class="grid-4">
+            <div class="card">
+              <span class="tag">Tablero + Main</span>
+              <h3>Ludmila Campos</h3>
+              <p><code>tablero.py</code> (clase <code>Tablero</code>, matriz NumPy, <code>mostrar()</code> y flota aleatoria) + parte del rellenado de <code>main.py</code>.</p>
+            </div>
+            <div class="card">
+              <span class="tag">Lógica + Main</span>
+              <h3>Diego Rodriguez</h3>
+              <p><code>funciones.py</code> (coordenadas, disparo máquina, <code>realizar_disparo()</code> y contador) + parte del rellenado de <code>main.py</code>.</p>
+            </div>
+            <div class="card">
+              <span class="tag">Estructura Main</span>
+              <h3>Brian Iraizos</h3>
+              <p>Estructura base de <code>main.py</code>, integración de voz (<code>pyttsx3</code>) y flujo de partida/reinicio.</p>
+            </div>
+            <div class="card">
+              <span class="tag">Guía &amp; Repo</span>
+              <h3>Almudena</h3>
+              <p>Guía HTML del equipo (<code>guia_hundir_la_flota.html</code>) y organización del flujo Git/GitHub.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Recordatorio: 30 segundos por persona como máximo</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. El repo -->
+      <section class="slide" data-title="Repositorio" data-time="1:30 – 4:00">
+        <div>
+          <div class="eyebrow">Bloque 2 · 1:30 – 4:00</div>
+          <h2>Arquitectura del repositorio y GitHub</h2>
+          <div class="grid-2">
+            <div class="code-box">
+hundir-la-flota/<br/>
+├── main.py           # Bucle principal, turnos, voz y reinicio<br/>
+├── tablero.py        # Clase Tablero y barcos colocados<br/>
+├── funciones.py      # Coordenadas, disparos y contador<br/>
+├── variables.py      # Constantes y símbolos (si aplica)<br/>
+├── requirements.txt  # Dependencias (numpy, pyttsx3)<br/>
+├── README.md         # Instalación y ejecución<br/>
+├── AI_LOG.md         # Registro de uso de IA<br/>
+└── .gitignore
+            </div>
+            <div class="card">
+              <h3>Trazabilidad en GitHub</h3>
+              <ul>
+                <li>Issues agrupados en Milestone y tablero Kanban.</li>
+                <li>Ramas por tarea y Pull Requests revisados antes del merge.</li>
+                <li>Historial con Conventional Commits (<code>feat:</code>, <code>fix:</code>).</li>
+                <li>Protección activa sobre <code>main</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Mostrar pestañas reales de Issues, PRs y Commits durante la charla</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Código clave -->
+      <section class="slide" data-title="Código clave" data-time="4:00 – 5:30">
+        <div>
+          <div class="eyebrow">Bloque 3 · 4:00 – 5:30</div>
+          <h2>Código clave: lógica sin leer línea a línea</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Estado y flota · Ludmila (<code>tablero.py</code>)</h3>
+              <ul>
+                <li><code>self.matriz</code> en NumPy (10×10, <code>dtype=object</code>) y <code>self.barcos</code> por eslora.</li>
+                <li><code>colocar_barcos_aleatorio()</code>: 10 barcos (4, 3, 3, 2, 2, 2, 1, 1, 1, 1) en H/V sin solapar.</li>
+                <li><code>mostrar(ocultar_barcos=True)</code> oculta la flota rival en pantalla.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Disparos y flujo · Diego &amp; Brian</h3>
+              <ul>
+                <li><code>funciones.py</code>: validación 0–9, bloqueo de repetidos (<code>"X"</code>/<code>"-"</code>) y detección de hundidos.</li>
+                <li><code>barcos_restantes()</code> y <code>quedan_barcos()</code> para controlar el final de partida.</li>
+                <li><code>main.py</code>: bucle de turnos, narración con <code>pyttsx3</code> y reinicio con <code>'s'</code> / <code>'n'</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Explicar el flujo: entrada → validación → mutación → render</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Demo -->
+      <section class="slide" data-title="Demo" data-time="5:30 – 8:30">
+        <div>
+          <div class="eyebrow">Bloque 4 · 5:30 – 8:30</div>
+          <h2>Guion de demo en terminal (<code>python main.py</code>)</h2>
+          <ul class="checklist">
+            <li>1. Mostrar ambos tableros al inicio y el contador de barcos rivales restantes.</li>
+            <li>2. Ejecutar un disparo de <strong>AGUA</strong> y comprobar el cambio de turno a la máquina.</li>
+            <li>3. Ejecutar un disparo de <strong>TOCADO</strong> (y repetir turno) y probar un disparo repetido.</li>
+            <li>4. Probar una <strong>entrada no válida</strong> (fuera de 0–9 o texto) sin que rompa el programa.</li>
+            <li>5. Mostrar el cierre de partida (victoria/derrota) y la salida limpia con <code>n</code> (avisando del audio TTS).</li>
+          </ul>
+        </div>
+        <div class="slide-footer">
+          <span>Check previo: sin prints de prueba ni funciones duplicadas</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+<!-- 7. Retrospectiva -->
+      <section class="slide" data-title="Retrospectiva" data-time="8:30 – 10:00">
+        <div>
+          <div class="eyebrow">Bloque 5 · 8:30 – 10:00</div>
+          <h2>Retrospectiva del equipo</h2>
+          <div class="grid-3">
+            <div class="card">
+              <span class="tag">Qué fue bien</span>
+              <h3>Puntos fuertes</h3>
+              <p>División clara de módulos, detección de barcos hundidos con eslora, contador en vivo y cierre limpio de partida.</p>
+            </div>
+            <div class="card">
+              <span class="tag">Qué costó</span>
+              <h3>Retos técnicos</h3>
+              <p>Sincronizar cambios entre ramas, evitar sobrescribir disparos repetidos y unificar criterios entre archivos.</p>
+            </div>
+            <div class="card">
+              <span class="tag">Siguiente sprint</span>
+              <h3>Mejoras futuras</h3>
+              <p>Limpiar duplicados/símbolos residuales, añadir tests automáticos y mejorar la puntería de la máquina.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Almudena · Brian · Diego · Ludmila</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button data-next>Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. AI_LOG -->
+      <section class="slide" data-title="AI_LOG" data-time="Cierre · Transparencia">
+        <div>
+          <div class="eyebrow">Registro de apoyo · AI_LOG.md</div>
+          <h2>Resumen de uso de IA por módulo</h2>
+          <table class="time-bar">
+            <thead>
+              <tr><th>Módulo</th><th>Responsable</th><th>Nivel (0–3)</th><th>Qué se verificó</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>tablero.py</code></td><td>Ludmila Campos</td><td>[2]</td><td>Matriz NumPy, <code>mostrar()</code> y flota aleatoria.</td></tr>
+              <tr><td><code>funciones.py</code></td><td>Diego Rodriguez</td><td>[2]</td><td>Coordenadas, disparo rival y contador.</td></tr>
+              <tr><td><code>main.py</code></td><td>Brian Iraizos </td><td>[2]</td><td>Turnos, voz <code>pyttsx3</code> y reinicio.</td></tr>
+              <tr><td><code>README.md</code> &amp; Guía</td><td>Almudena / Equipo</td><td>[2]</td><td>Instalación, prompts sin datos sensibles y PRs.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-footer">
+          <span>Niveles: 0 sin IA · 1 consulta · 2 adaptado · 3 casi todo IA</span>
+          <div class="controls">
+            <button class="secondary" data-prev>Anterior</button>
+            <button id="finishBtn">Reiniciar</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    
+    const slides = [...document.querySelectorAll('.slide')];
+    const navPills = document.getElementById('navPills');
+    let current = 0;
+
+    slides.forEach((slide, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = `${idx + 1}. ${slide.dataset.title}`;
+      btn.addEventListener('click', () => goTo(idx));
+      navPills.appendChild(btn);
+    });
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      [...navPills.children].forEach((b, i) => b.classList.toggle('active', i === current));
+      document.querySelectorAll('[data-prev], #prevBtn').forEach(b => b.disabled = current === 0);
+      document.querySelectorAll('[data-next], #nextBtn').forEach(b => b.disabled = current === slides.length - 1);
+    }
+
+    document.querySelectorAll('[data-prev], #prevBtn').forEach(b => b.addEventListener('click', () => goTo(current - 1)));
+    document.querySelectorAll('[data-next], #nextBtn').forEach(b => b.addEventListener('click', () => goTo(current + 1)));
+    document.getElementById('finishBtn').addEventListener('click', () => goTo(0));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+    });
+
+    // Cronómetro de 10 minutos en tiempo real
+    const TOTAL_SECONDS = 10 * 60;
+    let remaining = TOTAL_SECONDS;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerPhase = document.getElementById('timerPhase');
+    const timerToggle = document.getElementById('timerToggle');
+    const timerReset = document.getElementById('timerReset');
+    const timerBox = document.querySelector('.timer-box');
+
+    function getPhaseLabel(elapsedSec) {
+      if (elapsedSec < 90) return 'Equipo';
+      if (elapsedSec < 240) return 'Repo';
+      if (elapsedSec < 330) return 'Código';
+      if (elapsedSec < 510) return 'Demo';
+      return 'Retro';
+    }
+
+    function renderTimer() {
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const elapsed = TOTAL_SECONDS - remaining;
+      timerPhase.textContent = remaining === 0 ? 'Tiempo cumplido' : getPhaseLabel(elapsed);
+      timerBox.classList.toggle('warn', remaining <= 60 && remaining > 0);
+    }
+
+    timerToggle.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggle.textContent = 'Iniciar';
+        return;
+      }
+
+      timerToggle.textContent = 'Pausa';
+      timerInterval = setInterval(() => {
+        if (remaining > 0) {
+          remaining -= 1;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerToggle.textContent = 'Iniciar';
+        }
+      }, 1000);
+    });
+
+    timerReset.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remaining = TOTAL_SECONDS;
+      timerToggle.textContent = 'Iniciar';
+      renderTimer();
+    });
+
+    goTo(0);
+    renderTimer();
+  </script>
+</body>
+</html>
