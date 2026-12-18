@@ -37,3 +37,26 @@ def disparo_aleatorio_maquina(tablero):
 def quedan_barcos(tablero):
     """Devuelve True si quedan barcos sin hundir en el tablero."""
     return "B" in tablero.matriz or "O" in tablero.matriz
+
+def barcos_restantes(tablero):
+    """Devuelve cuántas celdas de barco intactas quedan en el tablero."""
+    return int((tablero.matriz == "B").sum())
+
+
+def realizar_disparo(tablero, fila, columna, es_maquina=False):
+    """Aplica un disparo y devuelve 'ya_disparado', 'repetir' o 'pasar'."""
+    celda = tablero.matriz[fila, columna]
+
+    if celda in ("X", "A", "~", "-"):
+        return "ya_disparado"
+
+    if celda == "B":
+        tablero.matriz[fila, columna] = "X"
+        if not es_maquina:
+            print("¡Tocado!")
+        return "repetir"
+
+    tablero.matriz[fila, columna] = "A"
+    if not es_maquina:
+        print("Agua.")
+    return "pasar"
