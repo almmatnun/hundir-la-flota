@@ -82,6 +82,8 @@ def jugar_una_partida():
             else:  # "pasar"
                 decir_frase("¡Nada de nada! Solo agua por esta zona.")
                 break
+                tablero_maquina.mostrar(ocultar_barcos=True)
+                break
 
         # Turno de la máquina
         while True:
